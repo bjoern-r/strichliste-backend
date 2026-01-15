@@ -33,6 +33,7 @@ class UserController extends AbstractController {
      */
     function list(Request $request, UserService $userService, EntityManagerInterface $entityManager) {
         $active = $request->query->get('active');
+        $disabled = $request->query->get('disabled');
 
         $staleDateTime = $userService->getStaleDateTime();
         $userRepository = $entityManager->getRepository(User::class);
@@ -42,7 +43,11 @@ class UserController extends AbstractController {
         } elseif ($active === 'false') {
             $users = $userRepository->findAllInactive($staleDateTime);
         } else {
-            $users = $userRepository->findAll();
+            if ($disabled === 'true') {
+                $users = $userRepository->findAllDisabled();
+            } else {
+                $users = $userRepository->findAll();
+            }
         }
 
         usort($users, function (User $a, User $b) {
